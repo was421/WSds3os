@@ -130,6 +130,7 @@ function checkAuthState()
 function authenticate(username, password)
 {
     var dialog = document.querySelector("#auth-dialog");   
+    var gameTypeSpan = document.querySelector('#game-type');
 
     fetch("/auth", 
     {
@@ -155,6 +156,7 @@ function authenticate(username, password)
         storeAuthToken(data["token"]);
 
         console.log('Request succeeded with JSON response', data);
+        gameTypeSpan.innerHTML = `&nbsp; Server Type: ${data["gameType"]}`;
         startDataRefresh();   
     })
     .catch(function (error) 

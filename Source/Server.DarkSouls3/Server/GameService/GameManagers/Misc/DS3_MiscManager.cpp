@@ -151,8 +151,14 @@ MessageHandleResult DS3_MiscManager::Handle_RequestSendMessageToPlayers(GameClie
         auto ValidationResult = DS3_NRSSRSanitizer::ValidatePushMessages(Request->message());
         if (ValidationResult != DS3_NRSSRSanitizer::ValidationResult::Valid)
         {
-            WarningS(Client->GetName().c_str(), "PushRequestAllowBreakInTarget message recieved from client contains ill formated binary data (error code %i).",
-                static_cast<uint32_t>(ValidationResult));
+            unsigned int messageId = 0;
+            DS3_Frpg2RequestMessage::PushRequestHeader Header;
+            if (Header.ParseFromString(Request->message()))
+            {
+                messageId = Header.push_message_id();
+            }
+            WarningS(Client->GetName().c_str(), "Message of ID %i recieved from client contains ill formated binary data (error code %i).",
+                messageId, static_cast<uint32_t>(ValidationResult));
 
             ShouldProcessRequest = false;
         }
